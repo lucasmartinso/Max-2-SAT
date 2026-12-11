@@ -2,7 +2,7 @@ CXX      ?= g++
 CXXFLAGS ?= -std=c++17 -O2 -Wall -Wextra -pedantic
 
 BUILD := build
-LIB_SRCS :=
+LIB_SRCS := src/formula.cpp
 LIB_OBJS := $(LIB_SRCS:src/%.cpp=$(BUILD)/%.o)
 TESTES := $(patsubst tests/%.cpp,$(BUILD)/%,$(wildcard tests/*.cpp))
 
