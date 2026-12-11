@@ -4,6 +4,7 @@
 #include <string>
 
 #include "formula.hpp"
+#include "reducao.hpp"
 #include "sat.hpp"
 
 namespace {
@@ -12,7 +13,8 @@ void uso() {
     std::cerr << "uso:\n"
                  "  max2sat gerar <n> <m> <semente> <saida.cnf>\n"
                  "  max2sat mostrar <formula.cnf>\n"
-                 "  max2sat sat <formula.cnf>\n";
+                 "  max2sat sat <formula.cnf>\n"
+                 "  max2sat reduzir <formula.cnf>\n";
 }
 
 void mostrar(const Formula3SAT& formula) {
@@ -39,6 +41,20 @@ void sat(const Formula3SAT& formula) {
     for (int v = 1; v <= formula.n; v++) std::cout << ((*r)[v] ? v : -v) << (v < formula.n ? ' ' : '\n');
 }
 
+// Imprime no formato do Anexo A: (n2, clausulas, k).
+void imprimirInstancia(const InstanciaMax2SAT& I) {
+    std::cout << '(' << I.n2 << ", [";
+    for (std::size_t i = 0; i < I.clausulas.size(); i++) {
+        if (i > 0) std::cout << ", ";
+        std::cout << '[';
+        for (std::size_t j = 0; j < I.clausulas[i].size(); j++) {
+            std::cout << (j > 0 ? ", " : "") << I.clausulas[i][j];
+        }
+        std::cout << ']';
+    }
+    std::cout << "], " << I.k << ")\n";
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -57,6 +73,8 @@ int main(int argc, char** argv) {
             mostrar(carregarInstancia(argv[2]));
         } else if (comando == "sat" && argc == 3) {
             sat(carregarInstancia(argv[2]));
+        } else if (comando == "reduzir" && argc == 3) {
+            imprimirInstancia(reduzir(carregarInstancia(argv[2])));
         } else {
             uso();
             return EXIT_FAILURE;
