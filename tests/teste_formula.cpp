@@ -1,23 +1,13 @@
 #include <cstdio>
 #include <fstream>
-#include <iostream>
 #include <set>
 #include <stdexcept>
 #include <string>
 
 #include "../src/formula.hpp"
+#include "checa.hpp"
 
 namespace {
-
-int falhas = 0;
-
-#define CHECA(cond)                                                          \
-    do {                                                                     \
-        if (!(cond)) {                                                       \
-            std::cerr << __FILE__ << ':' << __LINE__ << ": falhou " #cond "\n"; \
-            falhas++;                                                        \
-        }                                                                    \
-    } while (0)
 
 std::string escreverTemporario(const std::string& conteudo) {
     static int contador = 0;
@@ -127,10 +117,5 @@ int main() {
     testeSalvarECarregar();
     testeGerador();
     testeAvaliador();
-    if (falhas > 0) {
-        std::cerr << falhas << " verificacao(oes) falharam\n";
-        return 1;
-    }
-    std::cout << "teste_formula: todos os testes passaram\n";
-    return 0;
+    return relatarFalhas("teste_formula");
 }
