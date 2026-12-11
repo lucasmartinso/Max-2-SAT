@@ -13,3 +13,7 @@ Formula3SAT carregarInstancia(const std::string& arquivo);
 void salvarFormula(const Formula3SAT& formula, const std::string& arquivo);
 
 Formula3SAT gerarFormulaAleatoria(int n, int m, std::uint32_t semente);
+
+// Avaliador independente: não depende da redução nem dos solvers, só da
+// fórmula original e da atribuição.
+bool avaliarFormula(const Formula3SAT& formula, const Atribuicao& atrib);

@@ -38,6 +38,12 @@ bool rejeita(const std::string& conteudo) {
     return false;
 }
 
+Atribuicao atribuicao(std::initializer_list<bool> valores) {
+    Atribuicao a{false};
+    a.insert(a.end(), valores);
+    return a;
+}
+
 void testeCarregarExemplo() {
     Formula3SAT f = carregarInstancia("instancias/exemplo.cnf");
     CHECA(f.n == 4);
@@ -85,6 +91,34 @@ void testeGerador() {
     CHECA(gerarFormulaAleatoria(3, 0, 1).clausulas.empty());
 }
 
+void testeAvaliador() {
+    // (x1 v x2 v x3) ^ (~x1 v ~x2 v ~x3): satisfeita sse nem tudo é igual.
+    Formula3SAT f{3, {{1, 2, 3}, {-1, -2, -3}}};
+    CHECA(!avaliarFormula(f, atribuicao({false, false, false})));
+    CHECA(!avaliarFormula(f, atribuicao({true, true, true})));
+    CHECA(avaliarFormula(f, atribuicao({true, false, false})));
+    CHECA(avaliarFormula(f, atribuicao({false, true, true})));
+
+    // As 8 cláusulas sobre x1,x2,x3 juntas são insatisfatíveis.
+    Formula3SAT todas{3, {}};
+    for (int s = 0; s < 8; s++) {
+        todas.clausulas.push_back({s & 1 ? -1 : 1, s & 2 ? -2 : 2, s & 4 ? -3 : 3});
+    }
+    for (int s = 0; s < 8; s++) {
+        CHECA(!avaliarFormula(todas, atribuicao({bool(s & 1), bool(s & 2), bool(s & 4)})));
+    }
+
+    CHECA(avaliarFormula(Formula3SAT{3, {}}, atribuicao({false, false, false})));
+
+    bool lancou = false;
+    try {
+        avaliarFormula(f, atribuicao({true}));
+    } catch (const std::invalid_argument&) {
+        lancou = true;
+    }
+    CHECA(lancou);
+}
+
 }  // namespace
 
 int main() {
@@ -92,6 +126,7 @@ int main() {
     testeRejeitaEntradasInvalidas();
     testeSalvarECarregar();
     testeGerador();
+    testeAvaliador();
     if (falhas > 0) {
         std::cerr << falhas << " verificacao(oes) falharam\n";
         return 1;

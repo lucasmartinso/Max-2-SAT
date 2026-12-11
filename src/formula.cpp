@@ -110,3 +110,15 @@ Formula3SAT gerarFormulaAleatoria(int n, int m, std::uint32_t semente) {
     }
     return formula;
 }
+
+bool avaliarFormula(const Formula3SAT& formula, const Atribuicao& atrib) {
+    if (static_cast<int>(atrib.size()) != formula.n + 1) {
+        throw std::invalid_argument("atribuicao deve ter tamanho n + 1");
+    }
+    for (const Clausula3& c : formula.clausulas) {
+        if (!valorLiteral(c[0], atrib) && !valorLiteral(c[1], atrib) && !valorLiteral(c[2], atrib)) {
+            return false;
+        }
+    }
+    return true;
+}
