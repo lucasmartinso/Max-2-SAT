@@ -1,6 +1,7 @@
 #include <cstdio>
 #include <fstream>
 #include <iostream>
+#include <set>
 #include <stdexcept>
 #include <string>
 
@@ -58,11 +59,39 @@ void testeRejeitaEntradasInvalidas() {
     CHECA(!rejeita("c comentario\np cnf 3 1\n1 2 3 0\n%\n0\n"));
 }
 
+void testeSalvarECarregar() {
+    Formula3SAT original = gerarFormulaAleatoria(10, 40, 7);
+    std::string caminho = escreverTemporario("");
+    salvarFormula(original, caminho);
+    Formula3SAT lida = carregarInstancia(caminho);
+    std::remove(caminho.c_str());
+    CHECA(lida.n == original.n);
+    CHECA(lida.clausulas == original.clausulas);
+}
+
+void testeGerador() {
+    for (std::uint32_t semente = 0; semente < 50; semente++) {
+        Formula3SAT f = gerarFormulaAleatoria(5, 30, semente);
+        CHECA(f.n == 5);
+        CHECA(f.clausulas.size() == 30);
+        for (const Clausula3& c : f.clausulas) {
+            std::set<int> vars{variavel(c[0]), variavel(c[1]), variavel(c[2])};
+            CHECA(vars.size() == 3);
+            CHECA(*vars.begin() >= 1 && *vars.rbegin() <= 5);
+        }
+    }
+    CHECA(gerarFormulaAleatoria(8, 20, 42).clausulas == gerarFormulaAleatoria(8, 20, 42).clausulas);
+    CHECA(gerarFormulaAleatoria(8, 20, 42).clausulas != gerarFormulaAleatoria(8, 20, 43).clausulas);
+    CHECA(gerarFormulaAleatoria(3, 0, 1).clausulas.empty());
+}
+
 }  // namespace
 
 int main() {
     testeCarregarExemplo();
     testeRejeitaEntradasInvalidas();
+    testeSalvarECarregar();
+    testeGerador();
     if (falhas > 0) {
         std::cerr << falhas << " verificacao(oes) falharam\n";
         return 1;

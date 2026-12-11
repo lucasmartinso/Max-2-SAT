@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <string>
 
 #include "tipos.hpp"
@@ -8,3 +9,7 @@
 // arquivo não respeitar a convenção do enunciado: exatamente três literais
 // por cláusula, sobre variáveis distintas, todas em 1..n.
 Formula3SAT carregarInstancia(const std::string& arquivo);
+
+void salvarFormula(const Formula3SAT& formula, const std::string& arquivo);
+
+Formula3SAT gerarFormulaAleatoria(int n, int m, std::uint32_t semente);

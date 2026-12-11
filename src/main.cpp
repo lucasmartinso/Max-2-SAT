@@ -9,6 +9,7 @@ namespace {
 
 void uso() {
     std::cerr << "uso:\n"
+                 "  max2sat gerar <n> <m> <semente> <saida.cnf>\n"
                  "  max2sat mostrar <formula.cnf>\n";
 }
 
@@ -33,7 +34,12 @@ int main(int argc, char** argv) {
     }
     const std::string comando = argv[1];
     try {
-        if (comando == "mostrar" && argc == 3) {
+        if (comando == "gerar" && argc == 6) {
+            Formula3SAT f = gerarFormulaAleatoria(std::stoi(argv[2]), std::stoi(argv[3]),
+                                                  static_cast<std::uint32_t>(std::stoul(argv[4])));
+            salvarFormula(f, argv[5]);
+            std::cout << "formula salva em " << argv[5] << '\n';
+        } else if (comando == "mostrar" && argc == 3) {
             mostrar(carregarInstancia(argv[2]));
         } else {
             uso();
