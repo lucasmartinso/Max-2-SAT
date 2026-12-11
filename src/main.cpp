@@ -4,13 +4,15 @@
 #include <string>
 
 #include "formula.hpp"
+#include "sat.hpp"
 
 namespace {
 
 void uso() {
     std::cerr << "uso:\n"
                  "  max2sat gerar <n> <m> <semente> <saida.cnf>\n"
-                 "  max2sat mostrar <formula.cnf>\n";
+                 "  max2sat mostrar <formula.cnf>\n"
+                 "  max2sat sat <formula.cnf>\n";
 }
 
 void mostrar(const Formula3SAT& formula) {
@@ -23,6 +25,18 @@ void mostrar(const Formula3SAT& formula) {
         }
         std::cout << ")\n";
     }
+}
+
+// Saída no estilo dos SAT solvers: "SAT" seguido dos literais verdadeiros
+// da atribuição, ou "UNSAT".
+void sat(const Formula3SAT& formula) {
+    std::optional<Atribuicao> r = resolverSAT(formula);
+    if (!r) {
+        std::cout << "UNSAT\n";
+        return;
+    }
+    std::cout << "SAT\n";
+    for (int v = 1; v <= formula.n; v++) std::cout << ((*r)[v] ? v : -v) << (v < formula.n ? ' ' : '\n');
 }
 
 }  // namespace
@@ -41,6 +55,8 @@ int main(int argc, char** argv) {
             std::cout << "formula salva em " << argv[5] << '\n';
         } else if (comando == "mostrar" && argc == 3) {
             mostrar(carregarInstancia(argv[2]));
+        } else if (comando == "sat" && argc == 3) {
+            sat(carregarInstancia(argv[2]));
         } else {
             uso();
             return EXIT_FAILURE;
