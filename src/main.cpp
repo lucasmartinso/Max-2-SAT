@@ -1,9 +1,12 @@
 #include <cstdlib>
+#include <cstdint>
 #include <iostream>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 
 #include "formula.hpp"
+#include "harness.hpp"
 #include "reducao.hpp"
 #include "sat.hpp"
 
@@ -14,7 +17,24 @@ void uso() {
                  "  max2sat gerar <n> <m> <semente> <saida.cnf>\n"
                  "  max2sat mostrar <formula.cnf>\n"
                  "  max2sat sat <formula.cnf>\n"
-                 "  max2sat reduzir <formula.cnf>\n";
+                 "  max2sat reduzir <formula.cnf>\n"
+                 "  max2sat harness <n> <m> <quantidade> <semente>\n";
+}
+
+// Roda o protocolo da Seção 4.2 em `quantidade` fórmulas aleatórias
+// (sementes semente, semente + 1, ...). Devolve true se todas passam.
+bool harness(int n, int m, int quantidade, std::uint32_t semente) {
+    bool tudoOk = true;
+    for (int i = 0; i < quantidade; i++) {
+        Formula3SAT f = gerarFormulaAleatoria(n, m, semente + i);
+        bool satisfativel = false;
+        std::ostringstream log;
+        bool ok = executarProtocolo(f, log, satisfativel);
+        std::cout << "formula " << i << " (semente " << semente + i << "): "
+                  << (satisfativel ? "SAT  " : "UNSAT") << (ok ? " ok\n" : " FALHOU\n") << log.str();
+        tudoOk &= ok;
+    }
+    return tudoOk;
 }
 
 void mostrar(const Formula3SAT& formula) {
@@ -75,6 +95,11 @@ int main(int argc, char** argv) {
             sat(carregarInstancia(argv[2]));
         } else if (comando == "reduzir" && argc == 3) {
             imprimirInstancia(reduzir(carregarInstancia(argv[2])));
+        } else if (comando == "harness" && argc == 6) {
+            return harness(std::stoi(argv[2]), std::stoi(argv[3]), std::stoi(argv[4]),
+                           static_cast<std::uint32_t>(std::stoul(argv[5])))
+                       ? EXIT_SUCCESS
+                       : EXIT_FAILURE;
         } else {
             uso();
             return EXIT_FAILURE;
